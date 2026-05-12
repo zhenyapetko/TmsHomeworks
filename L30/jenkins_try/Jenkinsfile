@@ -1,0 +1,65 @@
+pipeline {
+    agent any
+
+    parameters {
+        string(
+            name: 'APP_VERSION', 
+            defaultValue: '1.0', 
+            description: 'Версия приложения (например: 2.3)'
+        )
+        booleanParam(
+            name: 'RUN_DEPLOY', 
+            defaultValue: false, 
+            description: 'Отметьте для запуска деплоя'
+        )
+    }
+    
+    stages {
+        stage('Build') {
+            steps {
+                echo '🔨 Собираю приложение...'
+            }
+        }
+        
+        stage('Test') {
+            steps {
+                echo '🧪 Запускаю тесты...'
+            }
+        }
+        
+        stage('Deploy') {
+            // Условия
+            when {
+                allOf {
+                    branch 'main'
+                    expression {
+                        params.RUN_DEPLOY 
+                    }
+                }
+            }
+            steps {
+                script {
+                    try {
+                        echo '🚀 Начинаю деплой!'
+                        
+                        // Собираем Docker образ
+                        sh "docker build -t my-app:${params.APP_VERSION} ."
+                        
+                        
+                        echo "✅ Успех! Собран образ: my-app:${params.APP_VERSION}"
+                    } catch (e) {
+                        echo '❌ Деплой не удался!'
+                        error("Deployment failed: ${e}") 
+                    }
+                }
+            }
+        }
+    }
+    
+    // Дополнительные действия (выполняются всегда)
+    post {
+        always {
+            echo '🏁 Завершение пайплайна'
+        }
+    }
+}

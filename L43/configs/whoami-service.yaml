@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: whoami-service
+spec:
+  selector:
+    app: whoami
+  ports:
+    - protocol: TCP
+      port: 80        # Порт, на котором сервис доступен внутри кластера и снаружи
+      targetPort: 80  # Порт, на который сервис перенаправляет трафик в контейнер
+  type: LoadBalancer  # Делаем приложение доступным из интернета
+  
